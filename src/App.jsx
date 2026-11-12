@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import './App.css';
 
@@ -7,106 +6,153 @@ import Header from './component/header';
 import TaskList from './component/tasklist';
 import TaskForm from './component/taskform';
 
-const initialTasks = [
-  {
-    id: 1,
-    title: 'Reading Practice',
-    description: 'Read one chapter of a book.',
-    category: 'Reading',
-    status: 'Pending',
-    date: '2026-11-10'
-  },
-  {
-    id: 2,
-    title: 'English Writing',
-    description: 'Write five sentences in English.',
-    category: 'Writing',
-    status: 'Completed',
-    date: '2026-11-12'
-  },
-  {
-    id: 3,
-    title: 'Vocabulary Practice',
-    description: 'Learn ten new English words.',
-    category: 'English',
-    status: 'Pending',
-    date: '2026-11-15'
-  }
-];
+const API_URL = 'http://localhost:5000/api/items';
 
 function App() {
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // LOAD TASKS
-  const [tasks, setTasks] = useState(() => {
-    const savedTasks = localStorage.getItem('tasks');
-
-    return savedTasks
-      ? JSON.parse(savedTasks)
-      : initialTasks;
-  });
-
-  // SEARCH AND FILTER
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
 
-  // FORM
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
-  // SAVE TASKS TO LOCAL STORAGE
-  useEffect(() => {
-    localStorage.setItem('tasks', JSON.stringify(tasks));
-  }, [tasks]);
+  // LOAD TASKS
+  async function loadTasks() {
+    try {
+      setLoading(true);
 
-  // CREATE AND UPDATE
-  function saveTask(taskData) {
+      const response = await fetch(API_URL);
 
-    if (editingTask) {
+      if (!response.ok) {
+        throw new Error('Failed to load tasks');
+      }
 
-      setTasks(tasks.map(task =>
-        task.id === editingTask.id
-          ? { ...taskData, id: editingTask.id }
-          : task
-      ));
+      const data = await response.json();
 
-    } else {
-
-      const newTask = {
-        ...taskData,
-        id: Date.now()
-      };
-
-      setTasks([...tasks, newTask]);
+      setTasks(data);
+      setError('');
+    } catch (err) {
+      console.error('Load tasks error:', err);
+      setError('Could not connect to the backend.');
+    } finally {
+      setLoading(false);
     }
-
-    setShowForm(false);
-    setEditingTask(null);
   }
 
-  // EDIT
+  useEffect(() => {
+    loadTasks();
+  }, []);
+
+  // CREATE AND UPDATE TASKS
+  async function saveTask(taskData) {
+    try {
+      const isEditing = Boolean(editingTask);
+
+      const url = isEditing
+        ? `${API_URL}/${editingTask.id}`
+        : API_URL;
+
+      const response = await fetch(url, {
+        method: isEditing ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(taskData)
+      });
+
+      console.log('Save response status:', response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Could not save task');
+      }
+
+      const contentType = response.headers.get('content-type');
+      let savedTask;
+
+      if (contentType && contentType.includes('application/json')) {
+        savedTask = await response.json();
+      } else {
+        savedTask = {
+          ...taskData,
+          id: editingTask ? editingTask.id : Date.now()
+        };
+      }
+
+      console.log('Save response data:', savedTask);
+
+      if (isEditing) {
+        setTasks(prevTasks =>
+          prevTasks.map(task =>
+            task.id === savedTask.id ? savedTask : task
+          )
+        );
+      } else {
+        setTasks(prevTasks => [...prevTasks, savedTask]);
+      }
+
+      setShowForm(false);
+      setEditingTask(null);
+      setError('');
+
+    } catch (err) {
+      console.error('Save task error:', err);
+      setError(err.message || 'Could not save task. Please try again.');
+    }
+  }
+
+  // EDIT TASK
   function editTask(task) {
     setEditingTask(task);
     setShowForm(true);
   }
 
-  // DELETE
-  function deleteTask(id) {
-
+  // DELETE TASK
+  async function deleteTask(id) {
     const confirmed = window.confirm(
       'Are you sure you want to delete this task?'
     );
 
-    if (confirmed) {
-      setTasks(tasks.filter(task => task.id !== id));
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: 'DELETE'
+      });
+
+      console.log('Delete response status:', response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Could not delete task');
+      }
+
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        const result = await response.json();
+        console.log('Delete response data:', result);
+      }
+
+      setTasks(prevTasks =>
+        prevTasks.filter(task => task.id !== id)
+      );
+
+      setError('');
+
+    } catch (err) {
+      console.error('Delete task error:', err);
+      setError(err.message || 'Could not delete task. Please try again.');
     }
   }
 
   // SEARCH AND FILTER
   const filteredTasks = tasks.filter(task => {
-
     const matchesSearch =
       task.title.toLowerCase().includes(search.toLowerCase()) ||
-      task.description.toLowerCase().includes(search.toLowerCase());
+      (task.description || '').toLowerCase().includes(search.toLowerCase());
 
     const matchesStatus =
       filter === 'All' || task.status === filter;
@@ -119,7 +165,6 @@ function App() {
       <Navbar />
 
       <div className="container">
-
         <Header
           onAddTask={() => {
             setEditingTask(null);
@@ -127,8 +172,8 @@ function App() {
           }}
         />
 
+        {/* SEARCH AND FILTER */}
         <div className="filters">
-
           <input
             type="text"
             placeholder="Search tasks..."
@@ -144,17 +189,27 @@ function App() {
             <option value="Pending">Pending</option>
             <option value="Completed">Completed</option>
           </select>
-
         </div>
 
-        <TaskList
-          tasks={filteredTasks}
-          onEdit={editTask}
-          onDelete={deleteTask}
-        />
+        {/* LOADING */}
+        {loading && <p>Loading tasks...</p>}
 
+        {/* ERROR */}
+        {error && (
+          <p className="error">{error}</p>
+        )}
+
+        {/* TASK LIST */}
+        {!loading && !error && (
+          <TaskList
+            tasks={filteredTasks}
+            onEdit={editTask}
+            onDelete={deleteTask}
+          />
+        )}
       </div>
 
+      {/* TASK FORM */}
       {showForm && (
         <TaskForm
           key={editingTask ? editingTask.id : 'new'}
@@ -167,6 +222,7 @@ function App() {
         />
       )}
 
+      {/* FOOTER */}
       <footer>
         <h3>ReadAble</h3>
         <p>
@@ -179,4 +235,3 @@ function App() {
 }
 
 export default App;
-
