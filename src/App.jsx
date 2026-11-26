@@ -18,6 +18,10 @@ function App() {
 
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  // DAILY MOTIVATION
+const [quote, setQuote] = useState(null);
+const [quoteLoading, setQuoteLoading] = useState(false);
+const [quoteError, setQuoteError] = useState('');
 
   // LOAD TASKS
   async function loadTasks() {
@@ -45,6 +49,31 @@ function App() {
   useEffect(() => {
     loadTasks();
   }, []);
+  // GET RANDOM QUOTE
+async function getQuote() {
+  try {
+    setQuoteLoading(true);
+    setQuoteError('');
+
+    const response = await fetch(
+      'http://localhost:5000/api/quote'
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to load quote');
+    }
+
+    const data = await response.json();
+
+    setQuote(data);
+
+  } catch (err) {
+    console.error('Quote error:', err);
+    setQuoteError('Could not load a quote. Please try again.');
+  } finally {
+    setQuoteLoading(false);
+  }
+}
 
   // CREATE AND UPDATE TASKS
   async function saveTask(taskData) {
@@ -190,6 +219,27 @@ function App() {
             <option value="Completed">Completed</option>
           </select>
         </div>
+        {/* DAILY MOTIVATION */}
+<div className="quote-section">
+  <h2>Daily Motivation</h2>
+
+  <button onClick={getQuote}>
+    Get a Quote
+  </button>
+
+  {quoteLoading && <p>Loading quote...</p>}
+
+  {quoteError && (
+    <p className="error">{quoteError}</p>
+  )}
+
+  {quote && !quoteLoading && (
+    <div>
+      <p>"{quote.quote}"</p>
+      <p>— {quote.author}</p>
+    </div>
+  )}
+</div>
 
         {/* LOADING */}
         {loading && <p>Loading tasks...</p>}
