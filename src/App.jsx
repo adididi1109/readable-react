@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from 'react';
 import './App.css';
-
+import AISimplifier from "./component/AISimplifier";
 import Navbar from './component/navbar';
 import Header from './component/header';
 import TaskList from './component/tasklist';
@@ -192,7 +193,7 @@ async function getQuote() {
   return (
     <>
       <Navbar />
-
+      <AISimplifier />
       <div className="container">
         <Header
           onAddTask={() => {

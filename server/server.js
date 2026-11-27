@@ -1,3 +1,6 @@
+require("dotenv").config({
+  path: require("path").join(__dirname, ".env")
+});
 const express = require("express");
 const cors = require("cors");
 
@@ -79,7 +82,7 @@ app.delete("/api/items/:id", (req, res) => {
   res.json({ message: "Task deleted successfully" });
 });
 
-// EXTERNAL API - Daily Motivation
+// EXTERNAL API 
 app.get("/api/quote", async (req, res) => {
   try {
     const response = await fetch(
@@ -106,6 +109,77 @@ app.get("/api/quote", async (req, res) => {
     });
   }
 });
+
+
+ // AI API - Local Text Simplification
+
+let generatorPromise;
+
+function getGenerator() {
+  if (!generatorPromise) {
+    generatorPromise = import("@huggingface/transformers")
+      .then(({ pipeline }) =>
+        pipeline(
+          "text2text-generation",
+          "Xenova/flan-t5-small",
+          { dtype: "q8" }
+        )
+      )
+      .catch((error) => {
+        generatorPromise = null;
+        throw error;
+      });
+  }
+
+  return generatorPromise;
+}
+
+app.post("/api/simplify", async (req, res) => {
+  const { text } = req.body || {};
+
+  if (typeof text !== "string" || !text.trim()) {
+    return res.status(400).json({
+      error: "Text is required"
+    });
+  }
+
+  if (text.length > 1500) {
+    return res.status(400).json({
+      error: "Text is too long"
+    });
+  }
+
+  try {
+    console.log("Loading AI model...");
+
+    const generator = await getGenerator();
+
+    const result = await generator(
+      "Rewrite this text using simple English and short sentences: "
+      + text,
+      {
+        max_new_tokens: 200,
+        do_sample: false
+      }
+    );
+
+    const simplifiedText = result[0]?.generated_text;
+
+    if (!simplifiedText?.trim()) {
+      throw new Error("Empty AI response");
+    }
+
+    res.json({ simplifiedText });
+
+  } catch (error) {
+    console.error("AI error:", error.message);
+
+    res.status(502).json({
+      error: "Could not simplify text"
+    });
+  }
+});
+
 
 
 // Start server
