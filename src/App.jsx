@@ -9,6 +9,32 @@ import TaskForm from './component/taskform';
 
 const API_URL = 'http://localhost:5000/api/items';
 
+
+async function authFetch(url, options = {}) {
+  const token = sessionStorage.getItem('token');
+
+  if (!token) {
+    window.location.href = '/register.html';
+    throw new Error('Please log in first.');
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...options.headers,
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  if (response.status === 401) {
+    sessionStorage.removeItem('token');
+    window.location.href = '/register.html';
+    throw new Error('Session expired.');
+  }
+
+  return response;
+}
+
 function App() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +55,7 @@ const [quoteError, setQuoteError] = useState('');
     try {
       setLoading(true);
 
-      const response = await fetch(API_URL);
+      const response = await authFetch(API_URL);
 
       if (!response.ok) {
         throw new Error('Failed to load tasks');
@@ -48,7 +74,13 @@ const [quoteError, setQuoteError] = useState('');
   }
 
   useEffect(() => {
-    loadTasks();
+    const page = new URLSearchParams(
+      window.location.search
+    ).get('page');
+
+    if (page !== 'ai-tool') {
+      loadTasks();
+    }
   }, []);
   // GET RANDOM QUOTE
 async function getQuote() {
@@ -85,7 +117,7 @@ async function getQuote() {
         ? `${API_URL}/${editingTask.id}`
         : API_URL;
 
-      const response = await fetch(url, {
+      const response = await authFetch(url, {
         method: isEditing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -149,7 +181,7 @@ async function getQuote() {
     if (!confirmed) return;
 
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
+      const response = await authFetch(`${API_URL}/${id}`, {
         method: 'DELETE'
       });
 
@@ -189,11 +221,28 @@ async function getQuote() {
 
     return matchesSearch && matchesStatus;
   });
+  const page = new URLSearchParams(
+  window.location.search
+).get("page");
+
+
+if (page === "ai-tool") {
+  const embedded = new URLSearchParams(
+    window.location.search
+  ).get("embed") === "true";
+
+  return (
+    <>
+      {!embedded && <Navbar />}
+      <AISimplifier />
+    </>
+  );
+}
+
 
   return (
     <>
       <Navbar />
-      <AISimplifier />
       <div className="container">
         <Header
           onAddTask={() => {

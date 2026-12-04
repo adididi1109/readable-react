@@ -1,0 +1,269 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  background: white;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+
+}
+body nav {
+  background: linear-gradient(90deg, #3F2B96 0%, #A8C0FF 100%);
+  box-shadow: 0 4px 15px rgba(55, 55, 150, 0.2);
+  padding: 18px 0;
+
+}
+ body nav ul  {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+ }
+ nav a {
+   text-decoration: none;
+   color: white;
+   font-size: 17px;
+   font-weight: bold;
+   border-radius: 20px;
+   padding: 10px 20px;
+   transition: 0.3s;
+ }
+ nav a:hover {
+   background-color: white;
+   color:black
+ }
+
+ #home  {
+   max-width: 1000px;
+   margin: 60px auto;
+   padding: 50px;
+   text-align: center;
+   background-color: white;
+   border-radius: 25px;
+   box-shadow: 0 10px 30px rgba(61, 61, 150, 0.15);
+ }
+#home p h1 {
+  font-size:40px;
+  color: #3157d5;
+  margin-bottom: 25px;
+
+}
+.ai img {
+  width: 400px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 20px;
+  margin: 20px 0;
+  box-shadow: 0 8px 20px rgba(72, 60, 160, 0.2);
+  justify-content: center;
+  display: flex;
+}
+   #home p {
+   font-size: 18px;
+   color: #4b4b70;
+   margin: 20px 0;
+ }
+ #home p a {
+   display: inline-block;
+   color:white;
+   text-decoration: none;
+   border-radius: 25px;
+   padding: 14px 30px;
+   margin-top: 10px;
+   font-size: 18px;
+   background: linear-gradient(90deg, #3157d5, #7048d4);
+   font-weight: bold;
+   transition: 0.3s
+ }
+ #home p a:hover {
+   transform: translateY(-3px);
+     box-shadow: 0 8px 20px rgba(70, 70, 180, 0.3);
+ }
+ #home p h3 {
+   color: #6746c7;
+   font-size: 24px;
+   margin-top: 40px;
+ }
+ #home p h3 first-letter {
+   font-size: 35px
+ }
+
+ .dyslexia-page {
+     max-width: 1000px;
+     margin: 50px auto;
+     padding: 45px;
+     text-align: center;
+ }
+
+ .dyslexia-page h1 {
+     font-size: 40px;
+     color: #3157d5;
+     margin-bottom: 20px;
+ }
+
+ .dyslexia-page .intro {
+     max-width: 800px;
+     margin: 0 auto 30px;
+     font-size: 18px;
+     color: #4b4b70;
+     line-height: 1.8;
+ }
+
+
+
+ .dyslexia-image {
+     width: 350px;
+     max-width: 100%;
+     border-radius: 25px;
+     margin: 20px 0 40px;
+     box-shadow: 0 8px 25px rgba(70, 60, 160, 0.2);
+ }
+
+ .info-container {
+     display: flex;
+     justify-content: center;
+     gap: 25px;
+ }
+ .info-card {
+     background: white;
+     width: 280px;
+     min-height: 200px;
+     padding: 30px 25px;
+     border-radius: 20px;
+
+     box-shadow: 0 8px 25px rgba(60, 60, 150, 0.15);
+
+     border-top: 5px solid #6746c7;
+
+     transition: 0.3s;
+ }
+
+ .info-card:hover {
+     transform: translateY(-8px);
+     box-shadow: 0 12px 30px rgba(60, 60, 150, 0.25);
+ }
+
+ .info-card h4 {
+     font-size: 22px;
+     color: #5746c7;
+     margin-bottom: 15px;
+ }
+
+ .info-card p {
+     font-size: 16px;
+     color: #555577;
+     line-height: 1.7;
+ }
+ .sources-page body {
+     background-color: lightblue;
+     font-family: Arial;
+ }
+
+ .sources-page h1 {
+     color: darkblue;
+     text-align: center;
+ }
+
+ .sources-page h2 {
+     color: blue;
+ }
+
+ .sources-page p {
+     font-size: 18px;
+ }
+
+ .sources-page div {
+     background-color: white;
+     margin: 10px;
+     padding: 15px;
+ }
+
+ .sources-page h4 {
+     color: darkblue;
+ }
+
+ .souces-page div:hover {
+     background-color: lightgray;
+ }
+
+ .learning body {
+    background-color: lightblue;
+    font-family: Arial;
+}
+
+.learning h1 {
+    color: darkblue;
+    text-align: center;
+}
+
+.learning h2 {
+    color: blue;
+}
+
+.learning p {
+    font-size: 18px;
+}
+
+.learning ul {
+    background-color: white;
+    padding: 20px;
+}
+
+.learning li {
+    margin: 10px;
+    font-size: 17px;
+}
+
+.ai  body {
+    font-family: Arial, sans-serif;
+    background-color: white;
+    text-align: center;
+    padding: 40px;
+}
+.ai  h1 {
+    color: #5b3cc4;
+}
+
+.box {
+    background-color: white;
+    padding: 30px;
+    max-width: 600px;
+    margin: auto;
+    border-radius: 15px;
+}
+
+.ai input {
+    width: 70%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.ai button {
+    padding: 12px 20px;
+    background-color: #5b3cc4;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+
+/* FOOTER */
+ footer {
+     margin-top: 60px;
+     padding: 35px;
+     background: linear-gradient(90deg, #283f9e, #6340a8);
+     color: white;
+     text-align: center;
+ }
+
+ footer h3 {
+     font-size: 25px;
+     margin-bottom: 10px;
+ }
+
+ footer p {
+     color: rgba(0, 0, 2, 0.2);
+     font-size: 15px
+}

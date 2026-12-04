@@ -1,9 +1,22 @@
-require("dotenv").config({
-  path: require("path").join(__dirname, ".env")
-});
+
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
 
+// DATABASE
+const db = require("./database.js");
+
+// AUTHENTICATION
+const authRoutes = require("./auth.js");
+
+// MIDDLEWARE
+const {
+  authenticateToken,
+  requireAdmin
+} = require("./middleware.js");
+
+// TASKS
 const {
   getItems,
   addItem,
@@ -12,53 +25,182 @@ const {
 } = require("./data.js");
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
 
-// Backend status
-app.get("/api/status", (req, res) => {
-  res.json({ status: "ok" });
-});
 
-// Get all tasks
-app.get("/api/items", (req, res) => {
-  res.json(getItems());
-});
+// ========================================
+// PART 1 - AUTHENTICATION
+// ========================================
 
-// Add a new task
-app.post("/api/items", (req, res) => {
-  const { title } = req.body;
+app.use("/api/auth", authRoutes);
 
-  if (!title || !title.trim()) {
-    return res.status(400).json({
-      error: "Task title is required"
+
+// ========================================
+// PART 2 - PROTECTED ROUTES
+// ========================================
+
+// USER PROFILE
+
+app.get("/api/profile", authenticateToken, (req, res) => {
+
+  const user = db.prepare(`
+    SELECT id, name, email, role, created_at
+    FROM users
+    WHERE id = ?
+  `).get(req.user.id);
+
+  if (!user) {
+    return res.status(404).json({
+      error: "User not found"
     });
   }
 
-  const newItem = addItem(req.body);
+  res.status(200).json(user);
+});
+
+
+// ADMIN DASHBOARD
+
+app.get(
+  "/api/admin",
+  authenticateToken,
+  requireAdmin,
+  (req, res) => {
+
+    const result = db.prepare(`
+      SELECT COUNT(*) AS total FROM users
+    `).get();
+
+    res.status(200).json({
+      message: "Welcome to admin dashboard",
+      totalUsers: result.total
+    });
+  }
+);
+
+
+// ========================================
+// PART 3 - BACKEND INFORMATION
+// ========================================
+
+app.get("/api/status", (req, res) => {
+  res.status(200).json({
+    status: "ok"
+  });
+});
+
+
+app.get(["/api/info", "/app/info"], (req, res) => {
+  res.json({
+    project: "ReadAble",
+    lab: 6
+  });
+});
+
+
+// ========================================
+// PART 4 - TASK VALIDATION
+// ========================================
+
+function validateTask(task) {
+
+  if (!task || typeof task.title !== "string") {
+    return "Task title is required";
+  }
+
+  if (task.title.trim().length < 5) {
+    return "Task title must have at least 5 characters";
+  }
+
+  for (const field of [
+    "description",
+    "category",
+    "date"
+  ]) {
+
+    if (
+      task[field] !== undefined &&
+      typeof task[field] !== "string"
+    ) {
+      return `Invalid ${field}`;
+    }
+  }
+
+  if (
+    task.status !== undefined &&
+    !["Pending", "Completed"].includes(task.status)
+  ) {
+    return "Invalid task status";
+  }
+
+  return null;
+}
+
+
+// ========================================
+// PART 5 - PROTECTED CRUD
+// ========================================
+
+// GET USER TASKS
+
+app.get("/api/items", authenticateToken, (req, res) => {
+
+  const tasks = getItems(req.user.id);
+
+  res.status(200).json(tasks);
+});
+
+
+// CREATE TASK
+
+app.post("/api/items", authenticateToken, (req, res) => {
+
+  const error = validateTask(req.body);
+
+  if (error) {
+    return res.status(400).json({
+      error
+    });
+  }
+
+  const newItem = addItem(
+    req.user.id,
+    req.body
+  );
 
   res.status(201).json(newItem);
 });
 
 
-app.put("/api/items/:id", (req, res) => {
-  const { title } = req.body;
+// UPDATE TASK
 
-  // Validate the task title
-  if (typeof title !== "string" || !title.trim()) {
+app.put("/api/items/:id", authenticateToken, (req, res) => {
+
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
     return res.status(400).json({
-      error: "Task title is required"
+      error: "Invalid task ID"
+    });
+  }
+
+  const error = validateTask(req.body);
+
+  if (error) {
+    return res.status(400).json({
+      error
     });
   }
 
   const updatedItem = updateItem(
-    req.params.id,
+    req.user.id,
+    id,
     req.body
   );
 
-  // Check whether the task exists
   if (!updatedItem) {
     return res.status(404).json({
       error: "Task not found"
@@ -69,9 +211,22 @@ app.put("/api/items/:id", (req, res) => {
 });
 
 
-// Delete a task
-app.delete("/api/items/:id", (req, res) => {
-  const deleted = deleteItem(req.params.id);
+// DELETE TASK
+
+app.delete("/api/items/:id", authenticateToken, (req, res) => {
+
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "Invalid task ID"
+    });
+  }
+
+  const deleted = deleteItem(
+    req.user.id,
+    id
+  );
 
   if (!deleted) {
     return res.status(404).json({
@@ -79,12 +234,33 @@ app.delete("/api/items/:id", (req, res) => {
     });
   }
 
-  res.json({ message: "Task deleted successfully" });
+  res.status(200).json({
+    message: "Task deleted successfully"
+  });
 });
 
-// EXTERNAL API 
+
+// COUNT USER TASKS
+
+app.get("/api/count", authenticateToken, (req, res) => {
+
+  const tasks = getItems(req.user.id);
+
+  res.status(200).json({
+    total: tasks.length
+  });
+});
+
+
+// ========================================
+// PART 6 - EXTERNAL API
+// DAILY MOTIVATION
+// ========================================
+
 app.get("/api/quote", async (req, res) => {
+
   try {
+
     const response = await fetch(
       "https://dummyjson.com/quotes/random"
     );
@@ -95,13 +271,13 @@ app.get("/api/quote", async (req, res) => {
 
     const data = await response.json();
 
-    // Return only useful information
     res.status(200).json({
       quote: data.quote,
       author: data.author
     });
 
   } catch (error) {
+
     console.error("Quote API error:", error);
 
     res.status(502).json({
@@ -111,22 +287,42 @@ app.get("/api/quote", async (req, res) => {
 });
 
 
- // AI API - Local Text Simplification
+// ========================================
+// PART 7 - AI TEXT SUMMARIZATION
+// ========================================
 
 let generatorPromise;
 
 function getGenerator() {
+
   if (!generatorPromise) {
+
+    console.log("Loading AI model...");
+
     generatorPromise = import("@huggingface/transformers")
+
       .then(({ pipeline }) =>
         pipeline(
-          "text2text-generation",
-          "Xenova/flan-t5-small",
-          { dtype: "q8" }
+          "summarization",
+          "Xenova/distilbart-cnn-6-6",
+          {
+            dtype: "q8",
+            device: "cpu"
+          }
         )
       )
+
+      .then((generator) => {
+
+        console.log("AI MODEL LOADED SUCCESSFULLY");
+
+        return generator;
+      })
+
       .catch((error) => {
+
         generatorPromise = null;
+
         throw error;
       });
   }
@@ -134,58 +330,133 @@ function getGenerator() {
   return generatorPromise;
 }
 
+
+// AI ENDPOINT
+
 app.post("/api/simplify", async (req, res) => {
+
   const { text } = req.body || {};
 
   if (typeof text !== "string" || !text.trim()) {
+
     return res.status(400).json({
       error: "Text is required"
     });
   }
 
   if (text.length > 1500) {
+
     return res.status(400).json({
-      error: "Text is too long"
+      error: "Text must not exceed 1500 characters"
     });
   }
 
   try {
-    console.log("Loading AI model...");
 
     const generator = await getGenerator();
 
-    const result = await generator(
-      "Rewrite this text using simple English and short sentences: "
-      + text,
-      {
-        max_new_tokens: 200,
-        do_sample: false
-      }
-    );
+    console.log("Generating AI summary...");
 
-    const simplifiedText = result[0]?.generated_text;
+    const result = await generator(text.trim(), {
+
+      max_new_tokens: 50,
+      min_length: 5,
+      num_beams: 4,
+      no_repeat_ngram_size: 3,
+      repetition_penalty: 1.2,
+      length_penalty: 0.8,
+      do_sample: false
+
+    });
+
+    const simplifiedText = result[0]?.summary_text;
 
     if (!simplifiedText?.trim()) {
+
       throw new Error("Empty AI response");
     }
 
-    res.json({ simplifiedText });
+    const cleanText = simplifiedText
+      .trim()
+      .replace(/\s+/g, " ");
+
+    if (cleanText.length >= text.trim().length) {
+
+      return res.status(422).json({
+        error: "AI could not shorten the text. Try a longer paragraph."
+      });
+    }
+
+    res.status(200).json({
+      simplifiedText: cleanText
+    });
 
   } catch (error) {
-    console.error("AI error:", error.message);
+
+    console.error("AI error:", error);
 
     res.status(502).json({
-      error: "Could not simplify text"
+      error: "Could not process text"
     });
   }
 });
 
 
+// ========================================
+// PART 8 - ERROR HANDLING
+// ========================================
 
-// Start server
-console.log("ZAPUSHCHEN PRAVILNYI FAYL SERVERA!");
+app.use((req, res) => {
+
+  res.status(404).json({
+    error: "Route not found"
+  });
+});
+
+
+app.use((error, req, res, next) => {
+
+  console.error("Server error:", error);
+
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  const status = error.status === 400 ? 400 : 500;
+
+  res.status(status).json({
+    error: status === 400
+      ? "Invalid request"
+      : "Internal server error"
+  });
+});
+
+
+// ========================================
+// PART 9 - START SERVER
+// ========================================
+
+if (!process.env.JWT_SECRET) {
+
+  console.error(
+    "ERROR: JWT_SECRET is missing in .env"
+  );
+
+  process.exit(1);
+}
+
+
 app.listen(PORT, () => {
+
+  console.log("================================");
+  console.log("READABLE BACKEND STARTED");
+  console.log("AUTH ROUTES CONNECTED");
+  console.log("PROTECTED ROUTES CONNECTED");
+  console.log("SQL TASKS CONNECTED");
+  console.log("AI SUMMARIZATION READY");
   console.log(
     `Server is running on http://localhost:${PORT}`
   );
+  console.log("================================");
+
 });

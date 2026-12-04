@@ -1,0 +1,135 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #f3e8ff, #ddd6fe);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navigation */
+body nav {
+  background: linear-gradient(90deg, #3F2B96 0%, #A8C0FF 100%);
+  box-shadow: 0 4px 15px rgba(55, 55, 150, 0.2);
+  padding: 18px 0;
+
+}
+ body nav ul  {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+ }
+ nav a {
+   text-decoration: none;
+   color: white;
+   font-size: 17px;
+   font-weight: bold;
+   border-radius: 20px;
+   padding: 10px 20px;
+   transition: 0.3s;
+ }
+ nav a:hover {
+   background-color: white;
+   color:black
+ }
+
+
+/* Registration form */
+.container {
+    background: white;
+    width: 90%;
+    max-width: 400px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(76, 29, 149, 0.15);
+}
+
+h1 {
+    text-align: center;
+    color: #6d28d9;
+    font-size: 27px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ddd6fe;
+    border-radius: 8px;
+    background: #faf5ff;
+}
+
+label {
+    display: block;
+    color: #6d28d9;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    background: #7c3aed;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #5b21b6;
+}
+
+.hidden {
+    display: none;
+}
+
+#message {
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: #6d28d9;
+}
+
+.switch {
+    text-align: center;
+    font-size: 14px;
+}
+
+.switch a {
+    color: #7c3aed;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Footer */
+footer {
+    margin-top: 60px;
+    padding: 35px;
+    background: linear-gradient(90deg, #283f9e, #6340a8);
+    color: white;
+    text-align: center;
+}
+
+footer h3 {
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+footer p {
+    color: rgba(0, 0, 2, 0.2);
+    font-size: 15px

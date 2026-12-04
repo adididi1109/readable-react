@@ -24,3 +24,15 @@ dist-ssr
 *.sw?
 .env
 server/.env
+# Endterm security
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.backup
+node_modules/
+.cache/
+.DS_Store

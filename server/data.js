@@ -1,73 +1,96 @@
-let items = [
-  {
-    id: 1,
-    title: "Reading Practice",
-    description: "Read one chapter of a book.",
-    category: "Reading",
-    status: "Pending",
-    date: "2026-11-10"
-  },
-  {
-    id: 2,
-    title: "English Writing",
-    description: "Write five sentences in English.",
-    category: "Writing",
-    status: "Completed",
-    date: "2026-11-12"
-  },
-  {
-    id: 3,
-    title: "Vocabulary Practice",
-    description: "Learn ten new English words.",
-    category: "English",
-    status: "Pending",
-    date: "2026-11-15"
-  }
-];
 
-function getItems() {
-  return items;
+const db = require("./database.js");
+
+
+// GET USER TASKS
+
+function getItems(userId) {
+  return db.prepare(`
+    SELECT id, title, description, category, status, date
+    FROM tasks
+    WHERE user_id = ?
+    ORDER BY id ASC
+  `).all(userId);
 }
 
-function addItem(taskData) {
-  const newItem = {
-    ...taskData,
-    id: Date.now()
-  };
 
-  items.push(newItem);
-  return newItem;
-}
+// CREATE TASK
 
-function updateItem(id, taskData) {
-  const index = items.findIndex(
-    item => Number(item.id) === Number(id)
+function addItem(userId, taskData) {
+  const result = db.prepare(`
+    INSERT INTO tasks (
+      user_id,
+      title,
+      description,
+      category,
+      status,
+      date
+    )
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run(
+    userId,
+    taskData.title.trim(),
+    taskData.description || "",
+    taskData.category || "",
+    taskData.status || "Pending",
+    taskData.date || ""
   );
 
-  if (index === -1) {
+  return db.prepare(`
+    SELECT id, title, description, category, status, date
+    FROM tasks
+    WHERE id = ? AND user_id = ?
+  `).get(
+    Number(result.lastInsertRowid),
+    userId
+  );
+}
+
+
+// UPDATE TASK
+
+function updateItem(userId, id, taskData) {
+  const result = db.prepare(`
+    UPDATE tasks
+    SET title = ?,
+        description = ?,
+        category = ?,
+        status = ?,
+        date = ?
+    WHERE id = ? AND user_id = ?
+  `).run(
+    taskData.title.trim(),
+    taskData.description || "",
+    taskData.category || "",
+    taskData.status || "Pending",
+    taskData.date || "",
+    Number(id),
+    userId
+  );
+
+  if (result.changes === 0) {
     return null;
   }
 
-  items[index] = {
-    ...taskData,
-    id: Number(id)
-  };
-
-  return items[index];
+  return db.prepare(`
+    SELECT id, title, description, category, status, date
+    FROM tasks
+    WHERE id = ? AND user_id = ?
+  `).get(Number(id), userId);
 }
 
-function deleteItem(id) {
-  const index = items.findIndex(
-    item => Number(item.id) === Number(id)
-  );
 
-  if (index === -1) {
-    return false;
-  }
+// DELETE TASK
 
-  items.splice(index, 1);
-  return true;
+function deleteItem(userId, id) {
+  const result = db.prepare(`
+    DELETE FROM tasks
+    WHERE id = ? AND user_id = ?
+  `).run(Number(id), userId);
+
+  return result.changes > 0;
 }
+
 
 module.exports = {
   getItems,

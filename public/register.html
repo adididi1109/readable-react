@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Readable - My Account</title>
+    <link rel="stylesheet" href="register.css">
+    <script src="main.js" defer></script>
+</head>
+
+<body>
+
+    <nav>
+        <ul>
+            <li><a href="/register.html">Registration</a></li>
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/second.html">Dyslexia</a></li>
+            <li><a href="/third.html">Learning</a></li>
+            <li><a href="/forth.html">AI tool</a></li>
+            <li><a href="/?page=tasks">Tasks</a></li>
+            <li><a href="/six.html">Resources</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+
+        <h1 id="title">Create Account</h1>
+
+        <p class="subtitle" id="subtitle">
+            Welcome! Please enter your details.
+        </p>
+
+        <!-- Registration -->
+
+        <form id="registerForm">
+
+            <input
+                id="firstName"
+                type="text"
+                placeholder="First Name"
+                autocomplete="given-name"
+                required
+            >
+
+            <input
+                id="lastName"
+                type="text"
+                placeholder="Last Name"
+                autocomplete="family-name"
+                required
+            >
+
+            <input
+                id="email"
+                type="email"
+                placeholder="Email"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                id="regPassword"
+                type="password"
+                placeholder="Password (8+ characters)"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            >
+
+            <button type="submit">
+                Register
+            </button>
+
+        </form>
+
+        <!-- Login -->
+
+        <form id="loginForm" class="hidden">
+
+            <input
+                id="loginEmail"
+                type="email"
+                placeholder="Email"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                id="loginPassword"
+                type="password"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">
+                Login
+            </button>
+
+        </form>
+
+        <!-- User Profile -->
+
+        <div id="profileSection" class="hidden">
+
+            <h2>My Profile</h2>
+
+            <p>
+                Name: <span id="profileName"></span>
+            </p>
+
+            <p>
+                Email: <span id="profileEmail"></span>
+            </p>
+
+            <p>
+                Role: <span id="profileRole"></span>
+            </p>
+
+            <button id="logoutButton" type="button">
+                Logout
+            </button>
+
+        </div>
+
+        <p id="message" role="status"></p>
+
+        <p class="switch" id="switchSection">
+
+            <span id="switchText">
+                Already have an account?
+            </span>
+
+            <a href="#" id="switchLink">
+                Login
+            </a>
+
+        </p>
+
+    </div>
+
+    <footer>
+        <h3>ReadAble</h3>
+        <p>Inclusive learning with the help of technology and AI.</p>
+        <p>© 2026 ReadAble</p>
+    </footer>
+
+</body>
+</html>
