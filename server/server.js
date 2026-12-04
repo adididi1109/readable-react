@@ -406,6 +406,14 @@ app.post("/api/simplify", async (req, res) => {
 // PART 8 - ERROR HANDLING
 // ========================================
 
+
+// SERVE FRONTEND
+const path = require("path");
+
+app.use(express.static(
+  path.join(__dirname, "../dist")
+));
+
 app.use((req, res) => {
 
   res.status(404).json({

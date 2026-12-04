@@ -21,7 +21,7 @@ export default function AISimplifier() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/simplify",
+        "/api/simplify",
         {
           method: "POST",
           headers: {

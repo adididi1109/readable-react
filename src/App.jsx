@@ -7,7 +7,7 @@ import Header from './component/header';
 import TaskList from './component/tasklist';
 import TaskForm from './component/taskform';
 
-const API_URL = 'http://localhost:5000/api/items';
+const API_URL = '/api/items';
 
 
 async function authFetch(url, options = {}) {
@@ -89,7 +89,7 @@ async function getQuote() {
     setQuoteError('');
 
     const response = await fetch(
-      'http://localhost:5000/api/quote'
+      '/api/quote'
     );
 
     if (!response.ok) {
